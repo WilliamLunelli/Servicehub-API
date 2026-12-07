@@ -48,11 +48,14 @@ class AuthServiceTest {
     @Mock
     private JwtService jwtService;
 
+    @Mock
+    private CurrentUserService currentUser;
+
     @InjectMocks
     private AuthService authService;
 
     @Test
-    void deveCadastrarClienteComSenhaCriptografadaQuandoTipoDeContaOmitido() {
+    void deveCadastrarClienteComSenhaCriptografadaQuandoPapelForClient() {
         when(userRepository.existsByEmailIgnoreCase("maria@example.com")).thenReturn(false);
         when(passwordEncoder.encode("SenhaForte123")).thenReturn("HASH_BCRYPT");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
@@ -62,7 +65,7 @@ class AuthServiceTest {
         });
 
         UserResponse response = authService.register(
-                new RegisterRequest("Maria Oliveira", "  Maria@Example.com ", "SenhaForte123", null));
+                new RegisterRequest("Maria Oliveira", "  Maria@Example.com ", "SenhaForte123", AccountType.CLIENT));
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -88,7 +91,7 @@ class AuthServiceTest {
         when(userRepository.existsByEmailIgnoreCase("maria@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.register(
-                new RegisterRequest("Maria Oliveira", "maria@example.com", "SenhaForte123", null)))
+                new RegisterRequest("Maria Oliveira", "maria@example.com", "SenhaForte123", AccountType.CLIENT)))
                 .isInstanceOf(EmailAlreadyUsedException.class);
 
         verify(userRepository, never()).save(any(User.class));
@@ -104,7 +107,7 @@ class AuthServiceTest {
 
         AuthResponse response = authService.login(new LoginRequest("maria@example.com", "SenhaForte123"));
 
-        assertThat(response.getToken()).isEqualTo("jwt-token");
+        assertThat(response.getAccessToken()).isEqualTo("jwt-token");
         assertThat(response.getTokenType()).isEqualTo("Bearer");
         assertThat(response.getExpiresIn()).isEqualTo(3600L);
     }

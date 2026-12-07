@@ -3,7 +3,6 @@ package com.servicehub.api.service;
 import com.servicehub.api.exception.EmailAlreadyUsedException;
 import com.servicehub.api.model.Role;
 import com.servicehub.api.model.User;
-import com.servicehub.api.model.dto.AccountType;
 import com.servicehub.api.model.dto.AuthResponse;
 import com.servicehub.api.model.dto.LoginRequest;
 import com.servicehub.api.model.dto.RegisterRequest;
@@ -27,15 +26,18 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final CurrentUserService currentUser;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       CurrentUserService currentUser) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.currentUser = currentUser;
     }
 
     @Transactional
@@ -45,23 +47,28 @@ public class AuthService {
             throw new EmailAlreadyUsedException(email);
         }
 
-        AccountType accountType = request.getAccountType() != null ? request.getAccountType() : AccountType.CLIENT;
-
         User user = User.builder()
-                .name(InputSanitizer.clean(request.getName()))
+                .name(InputSanitizer.clean(request.getFullName()))
                 .email(email)
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(Role.valueOf(accountType.name()))
+                .role(Role.valueOf(request.getRole().name()))
                 .active(true)
                 .build();
 
-        User saved = userRepository.save(user);
+        return toResponse(userRepository.save(user));
+    }
 
+    public UserResponse me() {
+        return toResponse(currentUser.get());
+    }
+
+    private UserResponse toResponse(User user) {
         return UserResponse.builder()
-                .id(saved.getId())
-                .name(saved.getName())
-                .email(saved.getEmail())
-                .role(saved.getRole())
+                .id(user.getId())
+                .fullName(user.getName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .active(user.isActive())
                 .build();
     }
 
@@ -75,7 +82,7 @@ public class AuthService {
         String token = jwtService.generateToken(authentication.getName(), role);
 
         return AuthResponse.builder()
-                .token(token)
+                .accessToken(token)
                 .tokenType("Bearer")
                 .expiresIn(jwtService.getExpirationSeconds())
                 .build();

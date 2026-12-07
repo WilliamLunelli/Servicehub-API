@@ -16,7 +16,7 @@ import lombok.Setter;
 public class AuthResponse {
 
     @Schema(description = "Token JWT assinado")
-    private String token;
+    private String accessToken;
 
     @Schema(description = "Tipo do token, usado no header Authorization", example = "Bearer")
     private String tokenType;

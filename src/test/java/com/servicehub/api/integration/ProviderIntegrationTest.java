@@ -70,12 +70,12 @@ class ProviderIntegrationTest {
                 .role(Role.ADMIN)
                 .active(true)
                 .build());
-        MvcResult result = mockMvc.perform(post("/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@example.com\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
-        return "Bearer " + JsonPath.<String>read(result.getResponse().getContentAsString(), "$.token");
+        return "Bearer " + JsonPath.<String>read(result.getResponse().getContentAsString(), "$.accessToken");
     }
 
     @Test

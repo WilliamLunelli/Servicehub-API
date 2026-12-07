@@ -50,9 +50,9 @@ class AuthIntegrationTest {
 
     private void register(String email, String accountType) throws Exception {
         String body = """
-                {"name":"Usuario Teste","email":"%s","password":"%s","accountType":"%s"}
+                {"fullName":"Usuario Teste","email":"%s","password":"%s","role":"%s"}
                 """.formatted(email, PASSWORD, accountType);
-        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
     }
 
@@ -60,10 +60,10 @@ class AuthIntegrationTest {
         String body = """
                 {"email":"%s","password":"%s"}
                 """.formatted(email, password);
-        MvcResult result = mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
                 .andReturn();
-        return JsonPath.read(result.getResponse().getContentAsString(), "$.token");
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
     }
 
     private String bearer(String token) {
@@ -121,41 +121,41 @@ class AuthIntegrationTest {
                 {"email":"maria@example.com","password":"senha-errada"}
                 """;
 
-        mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Credenciais invalidas"));
+                .andExpect(jsonPath("$.detail").value("Credenciais invalidas"));
     }
 
     @Test
     void deveRetornar409QuandoEmailJaCadastrado() throws Exception {
         register("maria@example.com", "CLIENT");
         String body = """
-                {"name":"Outra Maria","email":"maria@example.com","password":"%s"}
+                {"fullName":"Outra Maria","email":"maria@example.com","password":"%s","role":"CLIENT"}
                 """.formatted(PASSWORD);
 
-        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void deveRetornar400QuandoTentaCadastrarComoAdmin() throws Exception {
         String body = """
-                {"name":"Invasor","email":"invasor@example.com","password":"%s","accountType":"ADMIN"}
+                {"fullName":"Invasor","email":"invasor@example.com","password":"%s","role":"ADMIN"}
                 """.formatted(PASSWORD);
 
-        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void deveIgnorarCampoRoleEnviadoNoCorpoDoCadastro() throws Exception {
+    void deveIgnorarCampoActiveEnviadoNoCorpoDoCadastro() throws Exception {
         String body = """
-                {"name":"Invasor","email":"invasor@example.com","password":"%s","role":"ADMIN"}
+                {"fullName":"Invasor","email":"invasor@example.com","password":"%s","role":"CLIENT","active":false}
                 """.formatted(PASSWORD);
 
-        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("CLIENT"));
+                .andExpect(jsonPath("$.active").value(true));
     }
 
     @Test

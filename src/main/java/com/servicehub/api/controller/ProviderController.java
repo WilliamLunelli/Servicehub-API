@@ -1,6 +1,6 @@
 package com.servicehub.api.controller;
 
-import com.servicehub.api.exception.ErrorResponse;
+import org.springframework.http.ProblemDetail;
 import com.servicehub.api.model.dto.ProviderPatchRequest;
 import com.servicehub.api.model.dto.ProviderRequest;
 import com.servicehub.api.model.dto.ProviderResponse;
@@ -68,7 +68,7 @@ public class ProviderController {
             @ApiResponse(responseCode = "200", description = "Prestador encontrado",
                     content = @Content(schema = @Schema(implementation = ProviderResponse.class))),
             @ApiResponse(responseCode = "404", description = "Nenhum prestador foi encontrado com o id informado",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PreAuthorize("hasAnyRole('ADMIN','PROVIDER','CLIENT')")
     @GetMapping("/{id}")
@@ -85,9 +85,9 @@ public class ProviderController {
             @ApiResponse(responseCode = "201", description = "Prestador criado com sucesso",
                     content = @Content(schema = @Schema(implementation = ProviderResponse.class))),
             @ApiResponse(responseCode = "400", description = "Dados de entrada invalidos ou campos obrigatorios ausentes",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "Ja existe um prestador cadastrado com o mesmo e-mail",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PreAuthorize("hasAnyRole('ADMIN','PROVIDER')")
     @PostMapping
@@ -105,11 +105,11 @@ public class ProviderController {
             @ApiResponse(responseCode = "200", description = "Prestador atualizado com sucesso",
                     content = @Content(schema = @Schema(implementation = ProviderResponse.class))),
             @ApiResponse(responseCode = "400", description = "Dados de entrada invalidos ou campos obrigatorios ausentes",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Nenhum prestador foi encontrado com o id informado",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "O e-mail informado ja pertence a outro prestador",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PreAuthorize("hasAnyRole('ADMIN','PROVIDER')")
     @PutMapping("/{id}")
@@ -128,11 +128,11 @@ public class ProviderController {
             @ApiResponse(responseCode = "200", description = "Prestador atualizado com sucesso",
                     content = @Content(schema = @Schema(implementation = ProviderResponse.class))),
             @ApiResponse(responseCode = "400", description = "Dados de entrada invalidos",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Nenhum prestador foi encontrado com o id informado",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "O e-mail informado ja pertence a outro prestador",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PreAuthorize("hasAnyRole('ADMIN','PROVIDER')")
     @PatchMapping("/{id}")
@@ -149,7 +149,7 @@ public class ProviderController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Prestador removido com sucesso", content = @Content),
             @ApiResponse(responseCode = "404", description = "Nenhum prestador foi encontrado com o id informado",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
